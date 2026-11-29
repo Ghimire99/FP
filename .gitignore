@@ -1,0 +1,13 @@
+# Raw sequencing data
+data/raw/
+
+# Results
+results/
+
+# FASTQ files
+*.fastq
+*.fastq.gz
+
+# SRA files
+*.sra
+
