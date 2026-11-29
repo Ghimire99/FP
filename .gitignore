@@ -11,3 +11,5 @@ results/
 # SRA files
 *.sra
 
+# Slurm log files
+slurm-*.out
