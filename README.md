@@ -61,9 +61,8 @@ All batch scripts in `scripts/` use relative paths and should be submitted from 
 
 ## Generative AI Use
 
-Generative AI tools (Gemini) were used during this project as a coding and troubleshooting assistant to:
+Generative AI tools (Gemini) were used during this project as a coding troubleshooting assistant to:
 - Debug Slurm batch scripts and Quarto rendering errors (such as relative file-path resolution and code-chunk formatting).
 - Refine R code for DESeq2 data visualization (PCA, sample-to-sample distance heatmaps, and volcano plots).
-- Organize repository structure, `.gitignore` rules, and project documentation for reproducibility.
 
-All biological interpretations, pipeline execution on OSC, and final code verification were performed and validated by the author.
+All biological interpretations, pipeline execution on OSC and final code verification were performed and validated by the author.
