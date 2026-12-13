@@ -37,7 +37,7 @@ library(dplyr)
 # 3. Set working directory
 
 ```{r}
-project_dir <- ".."
+project_dir <- if (dir.exists("results")) "." else ".."
 
 ```
 
@@ -91,6 +91,7 @@ dds <- DESeqDataSetFromMatrix(
   design = ~ Condition
 )
 ```
+
 ## Run Differential Expression Analysis
 
 ```{r}
@@ -120,6 +121,7 @@ vsd <- vst(dds, blind = FALSE)
 # Generate PCA plot
 plotPCA(vsd, intgroup = "Condition")
 ```
+
 ## Sample-to-Sample Distance Heatmap
 
 ```{r}
