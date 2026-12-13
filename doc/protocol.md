@@ -78,8 +78,8 @@ Align one sample at a time to the chicken reference genome.
 for SRR in $(cat data/metadata/SRR_Acc_List.txt)
 do
     sbatch scripts/star_align.sh \
-        results/trim_galore/${SRR}_1.fastq.gz \
-        results/trim_galore/${SRR}_2.fastq.gz \
+        results/trim_galore/${SRR}_1_val_1.fq.gz \
+        results/trim_galore/${SRR}_2_val_2.fq.gz \
         reference/star_index \
         results/alignment
 done
@@ -93,8 +93,8 @@ Quantify one sample at a time.
 for SRR in $(cat data/metadata/SRR_Acc_List.txt)
 do
     sbatch scripts/salmon_quant.sh \
-        results/trim_galore/${SRR}_1.fastq.gz \
-        results/trim_galore/${SRR}_2.fastq.gz \
+        results/trim_galore/${SRR}_1_val_1.fq.gz \
+        results/trim_galore/${SRR}_2_val_2.fq.gz \
         reference/salmon_index \
         results/salmon
 done

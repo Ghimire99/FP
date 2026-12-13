@@ -1,0 +1,201 @@
+---
+title: "Differential Gene Expression Analysis"
+subtitle: "Avilamycin vs Control in Chicken Ileum"
+author: "Biswash Ghimire"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Introduction
+
+This analysis investigates differential gene expression
+between Avilamycin-treated and untreated control chickens
+using RNA-seq data from ileum tissue.
+
+The analysis uses STAR for read alignment,
+featureCounts for gene-level quantification, and
+DESeq2 for differential expression analysis.
+
+# 2. Load required packages
+
+```{r}
+library(DESeq2)
+library(ggplot2)
+library(pheatmap)
+library(dplyr)
+```
+
+# 3. Set working directory
+
+```{r}
+project_dir <- ".."
+
+```
+
+# 4. Import count matrix
+
+```{r}
+count_data <- read.delim(
+  file.path(project_dir, "results/counts/gene_count_matrix.txt"),
+  header = TRUE,
+  row.names = 1,
+  check.names = FALSE
+)
+```
+
+
+# 5. Import sample metadata
+
+```{r}
+metadata <- read.delim(
+  file.path(project_dir, "data/metadata/metadata.tsv"),
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
+```
+
+# 6. Verify sample information
+
+```{r}
+rownames(metadata) <- metadata$SampleID
+
+metadata <- metadata[colnames(count_data), , drop = FALSE]
+
+stopifnot(
+  identical(rownames(metadata), colnames(count_data))
+)
+
+metadata$Condition <- factor(
+  metadata$Condition,
+  levels = c("Control", "Avilamycin")
+)
+
+table(metadata$Condition)
+```
+
+# 7. Create DESeq2 dataset
+
+```{r}
+dds <- DESeqDataSetFromMatrix(
+  countData = round(as.matrix(count_data)),
+  colData = metadata,
+  design = ~ Condition
+)
+```
+## Run Differential Expression Analysis
+
+```{r}
+dds <- DESeq(dds)
+
+```
+
+
+##  Results Summary
+
+```{r}
+res <- results(dds)
+
+summary(res)
+```
+
+```{r}
+head(as.data.frame(res))
+```
+
+## Principal Component Analysis (PCA)
+
+```{r}
+# Variance stabilizing transformation
+vsd <- vst(dds, blind = FALSE)
+
+# Generate PCA plot
+plotPCA(vsd, intgroup = "Condition")
+```
+## Sample-to-Sample Distance Heatmap
+
+```{r}
+library(pheatmap)
+
+# Calculate distances between samples
+sampleDists <- dist(t(assay(vsd)))
+
+# Convert to matrix
+sampleDistMatrix <- as.matrix(sampleDists)
+
+# Add sample names
+rownames(sampleDistMatrix) <- colnames(vsd)
+colnames(sampleDistMatrix) <- colnames(vsd)
+
+# Generate heatmap
+pheatmap(
+  sampleDistMatrix,
+  clustering_distance_rows = sampleDists,
+  clustering_distance_cols = sampleDists,
+  main = "Sample-to-Sample Distance"
+)
+```
+
+## Volcano Plot
+
+```{r}
+library(ggplot2)
+library(dplyr)
+
+# Convert DESeq2 results into a data frame
+volcano_data <- as.data.frame(res)
+
+# Remove genes without adjusted p-values
+volcano_data <- volcano_data %>%
+  filter(!is.na(padj), !is.na(log2FoldChange))
+
+# Classify genes
+volcano_data <- volcano_data %>%
+  mutate(
+    regulation = case_when(
+      padj < 0.05 & log2FoldChange > 1 ~ "Upregulated",
+      padj < 0.05 & log2FoldChange < -1 ~ "Downregulated",
+      TRUE ~ "Not significant"
+    )
+  )
+```
+
+```{r}
+ggplot(volcano_data,
+       aes(x = log2FoldChange,
+           y = -log10(padj),
+           color = regulation)) +
+
+  geom_point(alpha = 0.7, size = 1.8) +
+
+  scale_color_manual(
+    values = c(
+      "Upregulated" = "red",
+      "Downregulated" = "blue",
+      "Not significant" = "grey"
+    )
+  ) +
+
+  geom_vline(xintercept = c(-1, 1),
+             linetype = "dashed") +
+
+  geom_hline(yintercept = -log10(0.05),
+             linetype = "dashed") +
+
+  labs(
+    title = "Volcano Plot: Avilamycin vs Control",
+    x = "Log2 Fold Change",
+    y = "-Log10 Adjusted P-value",
+    color = "Gene Regulation"
+  ) +
+
+  theme_minimal()
+```
