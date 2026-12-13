@@ -1,15 +1,21 @@
-# Raw sequencing data
-data/raw/
+# Raw and processed sequencing data
+data/
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.sra
+
+# Reference genomes, indices, and containers
+reference/
+*.sif
 
 # Results
 results/
 
-# FASTQ files
-*.fastq
-*.fastq.gz
+# Slurm log files (keep folder structure for fresh clones)
+slurm_logs/*
+!slurm_logs/.gitkeep
 
-# SRA files
-*.sra
-
-# Slurm log files
-slurm-*.out
+# Temporary scratch files
+fasterq.tmp*
