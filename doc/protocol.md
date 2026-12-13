@@ -85,22 +85,7 @@ do
 done
 ```
 
-## Step 7: Transcript quantification with Salmon
-
-Quantify one sample at a time.
-
-```bash
-for SRR in $(cat data/metadata/SRR_Acc_List.txt)
-do
-    sbatch scripts/salmon_quant.sh \
-        results/trim_galore/${SRR}_1_val_1.fq.gz \
-        results/trim_galore/${SRR}_2_val_2.fq.gz \
-        reference/salmon_index \
-        results/salmon
-done
-```
-
-## Step 8: Generate gene-level counts
+## Step 7: Generate gene-level counts
 
 Generate count data from aligned reads.
 
@@ -114,14 +99,15 @@ do
 done
 ```
 
-## Step 9: Differential gene expression analysis
+## Step 8: Differential gene expression analysis
 
 Perform differential gene expression analysis in R using DESeq2.
+doc/STAR-deseq2_analysis.qmd
 
-## Step 10: Visualization
+## Step 9: Visualization
 
-Generate PCA plots, heatmaps, and volcano plots.
+Generate PCA plots, heatmaps and volcano plots.
 
-## Step 11: Final report
+## Step 10: Final report
 
-Create a Quarto report describing the workflow, results, and conclusions.
+Create a Quarto report describing the workflow, results and conclusions.

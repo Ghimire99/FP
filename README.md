@@ -40,6 +40,8 @@ The project uses the publicly available RNA-seq dataset **GSE135272**, which con
 
 ## Workflow & Usage
 
+## Workflow & Usage
+
 All batch scripts in `scripts/` use relative paths and should be submitted from the repository root directory:
 
 1. **Data Retrieval & Quality Control**
@@ -48,16 +50,16 @@ All batch scripts in `scripts/` use relative paths and should be submitted from 
    - `sbatch scripts/fastqc.sh` and `sbatch scripts/multiqc.sh` — Assess raw read quality
    - `sbatch scripts/trim_galore.sh` — Trim adapters and low-quality bases
 2. **Alignment & Quantification**
-   - **STAR + featureCounts workflow:** `sbatch scripts/star_index.sh` -> `sbatch scripts/star_align.sh` -> `sbatch scripts/count_genes.sh`
-   - **Salmon workflow:** `sbatch scripts/salmon_index.sh` -> `sbatch scripts/salmon_quant.sh`
+   - `sbatch scripts/star_index.sh` — Build the *Gallus gallus* STAR genome index
+   - `sbatch scripts/star_align.sh` — Align trimmed paired-end reads to the reference genome
+   - `sbatch scripts/count_genes.sh` — Generate gene-level read counts using `featureCounts`
 3. **Differential Expression Analysis**
-   - Render `doc/STAR-deseq2_analysis.qmd` and `doc/SalmonDSeq2.qmd` using Quarto (`quarto render doc/STAR-deseq2_analysis.qmd`) to reproduce the DESeq2 statistical models and figures.
+   - Render `doc/STAR-deseq2_analysis.qmd` using Quarto (`quarto render doc/STAR-deseq2_analysis.qmd`) to reproduce the DESeq2 statistical analysis and visualizations.
 
 ## Key Deliverables
 
 - **Workflow Protocol:** `doc/protocol.md`
-- **STAR + DESeq2 Report:** `doc/STAR-deseq2_analysis.qmd` (rendered HTML: `doc/STAR-deseq2_analysis.html`)
-- **Salmon + DESeq2 Report:** `doc/SalmonDSeq2.qmd`
+- **Differential Expression Report:** `doc/STAR-deseq2_analysis.qmd` (rendered HTML: `doc/STAR-deseq2_analysis.html`)
 
 ## Generative AI Use
 
