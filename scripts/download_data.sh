@@ -2,7 +2,7 @@
 #SBATCH --account=PAS3493
 #SBATCH --cpus-per-task=2
 #SBATCH --time=02:00:00
-#SBATCH --output=slurm-download-%j.out
+#SBATCH --output=slurm_logs/slurm-download-%j.out
 #SBATCH --mail-type=FAIL
 
 set -euo pipefail

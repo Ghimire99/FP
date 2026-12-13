@@ -1,8 +1,9 @@
 #!/bin/bash
 #SBATCH --account=PAS3493
 #SBATCH --cpus-per-task=4
+#SBATCH --mem=8G
 #SBATCH --time=01:00:00
-#SBATCH --output=slurm-fastqc-%j.out
+#SBATCH --output=slurm_logs/slurm-fastqc-%j.out
 #SBATCH --mail-type=FAIL
 
 set -euo pipefail
@@ -16,6 +17,17 @@ read1="$1"
 read2="$2"
 outdir="$3"
 
+# Check input files
+if [[ ! -f "$read1" ]]; then
+    echo "ERROR: Read 1 FASTQ file not found: $read1"
+    exit 1
+fi
+
+if [[ ! -f "$read2" ]]; then
+    echo "ERROR: Read 2 FASTQ file not found: $read2"
+    exit 1
+fi
+
 module load fastqc/0.12.1
 
 echo "# Starting script fastqc.sh"
@@ -28,9 +40,10 @@ echo
 mkdir -p "$outdir"
 
 fastqc \
+    --threads "${SLURM_CPUS_PER_TASK:-4}" \
+    --outdir "$outdir" \
     "$read1" \
-    "$read2" \
-    --outdir "$outdir"
+    "$read2"
 
 echo
 echo "# Used FastQC version:"
